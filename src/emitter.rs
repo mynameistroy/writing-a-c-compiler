@@ -19,7 +19,10 @@ impl From<std::io::Error> for EmitterError {
     }
 }
 
-pub fn call_emitter(assembly: &AssemblyProgram, source_file: &String) -> Result<String, EmitterError> {
+pub fn call_emitter(
+    assembly: &AssemblyProgram,
+    source_file: &String,
+) -> Result<String, EmitterError> {
     // get the filename and strip the .c to get the assembly filename
     let Some(output_filename) = source_file.strip_suffix(".c") else {
         return Err(EmitterError(format!("Not a .c file {}", source_file)));

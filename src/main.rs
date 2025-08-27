@@ -118,12 +118,12 @@ fn preprocess(source_file: &String) -> Result<(), CompilerError> {
     cpp_output.push('i');
 
     let _cpp_out = std::process::Command::new("gcc")
-    .arg("-E")
-    .arg("-P")
-    .arg(source_file)
-    .arg("-o")
-    .arg(cpp_output)
-    .output()?;
+        .arg("-E")
+        .arg("-P")
+        .arg(source_file)
+        .arg("-o")
+        .arg(cpp_output)
+        .output()?;
 
     Ok(())
 }
@@ -133,10 +133,10 @@ fn link(assembly_file: &String) -> Result<(), CompilerError> {
     let linker_output = assembly_file.trim_end_matches(".s");
 
     let _linker_out = std::process::Command::new("gcc")
-    .arg(assembly_file)
-    .arg("-o")
-    .arg(linker_output)
-    .output()?;
+        .arg(assembly_file)
+        .arg("-o")
+        .arg(linker_output)
+        .output()?;
 
     Ok(())
 }

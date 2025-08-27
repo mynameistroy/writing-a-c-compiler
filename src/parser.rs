@@ -78,9 +78,17 @@ pub fn call_parser(tokens: &mut VecDeque<String>) -> Result<ASTProgram, ParserEr
     // parse main program symbol
     let function = parse_function(tokens)?;
     if !tokens.is_empty() {
-        return Err(ParserError(format!("Unexpected token {}", tokens.front().unwrap_or(&"Unknown".to_string())).to_string()))
+        return Err(ParserError(
+            format!(
+                "Unexpected token {}",
+                tokens.front().unwrap_or(&"Unknown".to_string())
+            )
+            .to_string(),
+        ));
     }
-    Ok(ASTProgram { function_definition: function})
+    Ok(ASTProgram {
+        function_definition: function,
+    })
 }
 
 fn parse_function(tokens: &mut VecDeque<String>) -> Result<ASTFunction, ParserError> {
@@ -108,14 +116,17 @@ fn parse_function(tokens: &mut VecDeque<String>) -> Result<ASTFunction, ParserEr
     // end of function scope
     expect("}", tokens)?;
 
-    Ok(ASTFunction { name, body: return_exp })
+    Ok(ASTFunction {
+        name,
+        body: return_exp,
+    })
 }
 
 fn parse_statement(tokens: &mut VecDeque<String>) -> Result<ASTReturn, ParserError> {
     expect("return", tokens)?;
     let return_val = parse_exp(tokens)?;
     if !return_val.chars().all(|c| c.is_ascii_digit()) {
-        return Err(ParserError(format!("Invalid return value '{return_val}'")))
+        return Err(ParserError(format!("Invalid return value '{return_val}'")));
     }
     expect(";", tokens)?;
     Ok(ASTReturn {
@@ -135,7 +146,9 @@ fn parse_exp(tokens: &mut VecDeque<String>) -> Result<String, ParserError> {
 fn expect(token: &str, tokens: &mut VecDeque<String>) -> Result<(), ParserError> {
     if let Some(new_token) = tokens.pop_front() {
         if token != new_token {
-            return Err(ParserError(format!("Syntax Error: expected {token}, found {new_token}")));
+            return Err(ParserError(format!(
+                "Syntax Error: expected {token}, found {new_token}"
+            )));
         }
     }
     Ok(())

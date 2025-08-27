@@ -15,16 +15,14 @@ impl std::fmt::Display for CodeGenError {
 
 #[derive(Debug)]
 pub struct AssemblyProgram {
-    function: AssemblyFunction
+    function: AssemblyFunction,
 }
 
 impl TryFrom<&ASTProgram> for AssemblyProgram {
     type Error = CodeGenError;
     fn try_from(value: &ASTProgram) -> Result<Self, Self::Error> {
         let function = value.function().try_into()?;
-        Ok(AssemblyProgram {
-            function
-        })
+        Ok(AssemblyProgram { function })
     }
 }
 
@@ -37,7 +35,7 @@ impl AssemblyProgram {
 #[derive(Debug)]
 pub struct AssemblyFunction {
     name: String,
-    instructions: VecDeque<AssemblyInstructions>
+    instructions: VecDeque<AssemblyInstructions>,
 }
 
 impl AssemblyFunction {
@@ -58,19 +56,28 @@ impl TryFrom<&ASTFunction> for AssemblyFunction {
         // convert expressions into assembly syntax notation
         let ast_return_exp = value.body().expression();
         let Some(exp_value) = ast_return_exp.value().as_i64() else {
-            return Err(CodeGenError(format!("Invalid expression {}", ast_return_exp.value().as_string())));
+            return Err(CodeGenError(format!(
+                "Invalid expression {}",
+                ast_return_exp.value().as_string()
+            )));
         };
-        let instruction = AssemblyInstructions::Mov { src: Operand::Imm(exp_value), dst: Operand::Register };
+        let instruction = AssemblyInstructions::Mov {
+            src: Operand::Imm(exp_value),
+            dst: Operand::Register,
+        };
         instructions.push_front(instruction);
         instructions.push_front(AssemblyInstructions::Ret);
 
-        Ok(AssemblyFunction { name: value.name().to_string(), instructions: instructions })
+        Ok(AssemblyFunction {
+            name: value.name().to_string(),
+            instructions: instructions,
+        })
     }
 }
 
 #[derive(Debug)]
 pub enum AssemblyInstructions {
-    Mov{src: Operand, dst: Operand},
+    Mov { src: Operand, dst: Operand },
     Ret,
 }
 
@@ -79,8 +86,8 @@ impl AssemblyInstructions {
         match self {
             Self::Mov { src, dst } => {
                 format!("movl {}, {}", src.as_asm(), dst.as_asm())
-            },
-            Self::Ret => "ret".to_string()
+            }
+            Self::Ret => "ret".to_string(),
         }
     }
 }
@@ -96,8 +103,8 @@ impl Operand {
         match self {
             Operand::Imm(i) => {
                 format!("${i}")
-            },
-            Operand::Register => "%eax".to_string()
+            }
+            Operand::Register => "%eax".to_string(),
         }
     }
 }
